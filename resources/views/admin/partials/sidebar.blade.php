@@ -9,6 +9,9 @@
     $currentRoute = request()->route()?->getName();
     $adminUser = Auth::user();
     $initials = $adminUser ? strtoupper(substr($adminUser->name, 0, 2)) : 'AD';
+    $unreadMessagesCount = \Illuminate\Support\Facades\Schema::hasTable('contact_messages')
+        ? \App\Models\ContactMessage::unread()->count()
+        : 0;
 
     $menuItems = [
         [
@@ -20,11 +23,10 @@
         ],
         [
             'title' => 'Projects',
-            'route' => null,
+            'route' => 'admin.projects.index',
             'icon' => 'M3.75 9.776c.112-.017.227-.026.344-.026h15.812c.117 0 .232.009.344.026m-16.5 0a2.25 2.25 0 00-1.883 2.542l.857 6a2.25 2.25 0 002.227 1.932H19.05a2.25 2.25 0 002.227-1.932l.857-6a2.25 2.25 0 00-1.883-2.542m-16.5 0V6A2.25 2.25 0 016 3.75h3.879a1.5 1.5 0 011.06.44l2.122 2.12a1.5 1.5 0 001.06.44H18A2.25 2.25 0 0120.25 9v.776',
-            'active' => false,
-            'enabled' => false,
-            'badge' => 'Phase 3',
+            'active' => str_starts_with($currentRoute ?? '', 'admin.projects'),
+            'enabled' => true,
         ],
         [
             'title' => 'Skills',
@@ -52,19 +54,18 @@
         ],
         [
             'title' => 'Certificates',
-            'route' => null,
+            'route' => 'admin.certificates.index',
             'icon' => 'M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.504-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.004 0V5.25a2.25 2.25 0 00-2.25-2.25h-1.5a2.25 2.25 0 00-2.25 2.25v9',
-            'active' => false,
-            'enabled' => false,
-            'badge' => 'Phase 3',
+            'active' => str_starts_with($currentRoute ?? '', 'admin.certificates'),
+            'enabled' => true,
         ],
         [
             'title' => 'Messages',
-            'route' => null,
+            'route' => 'admin.messages.index',
             'icon' => 'M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75',
-            'active' => false,
-            'enabled' => false,
-            'badge' => 'Phase 3',
+            'active' => str_starts_with($currentRoute ?? '', 'admin.messages'),
+            'enabled' => true,
+            'count_badge' => $unreadMessagesCount > 0 ? $unreadMessagesCount : null,
         ],
         [
             'title' => 'Settings',
@@ -146,7 +147,11 @@
                             <span>{{ $item['title'] }}</span>
                         </div>
 
-                        @if($item['active'])
+                        @if(!empty($item['count_badge']))
+                            <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30">
+                                {{ $item['count_badge'] }}
+                            </span>
+                        @elseif($item['active'])
                             <span class="w-1.5 h-1.5 rounded-full bg-blue-400 shadow-sm"></span>
                         @endif
                     </a>

@@ -10,7 +10,7 @@
     <x-sections.skills />
 
     {{-- Selected Projects Section --}}
-    <x-sections.projects />
+    <x-sections.projects :projects="$projects ?? collect()" />
 
     {{-- Experience & Education Section --}}
     <x-sections.experience />

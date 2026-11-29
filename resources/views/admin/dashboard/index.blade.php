@@ -131,8 +131,29 @@
                 {{-- Activity Stream or Empty State --}}
                 <div class="py-4">
                     @if (!empty($recentActivities))
-                        <div class="space-y-3">
-                            {{-- Placeholder for future populated activities loop --}}
+                        <div class="divide-y" style="divide-color: var(--color-border-subtle);">
+                            @foreach ($recentActivities as $activity)
+                                <a href="{{ $activity['url'] }}"
+                                    class="flex items-center justify-between gap-4 py-3.5 px-2 rounded-xl hover:bg-white/[0.03] transition-colors no-underline group">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase tracking-wider font-mono flex-shrink-0"
+                                            style="background: rgba(37,99,235,0.14); color: #60A5FA; border: 1px solid rgba(37,99,235,0.25);">
+                                            {{ $activity['type'] }}
+                                        </span>
+                                        <div class="min-w-0">
+                                            <p class="text-xs sm:text-sm font-semibold text-white group-hover:text-blue-400 transition-colors truncate">
+                                                {{ $activity['title'] }}
+                                            </p>
+                                            <p class="text-[11px] text-slate-400 truncate mt-0.5">
+                                                {{ $activity['subtitle'] }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <span class="text-[11px] font-mono text-slate-500 flex-shrink-0">
+                                        {{ $activity['timestamp']?->diffForHumans() ?? '—' }}
+                                    </span>
+                                </a>
+                            @endforeach
                         </div>
                     @else
                         {{-- Elegant Empty State (Accurate to current development state) --}}
@@ -206,24 +227,62 @@
                         </span>
                     </a>
 
-                    {{-- Disabled Action: Add Project (Phase 3) --}}
-                    <div
-                        class="w-full flex items-center justify-between p-3 rounded-2xl border text-xs font-medium text-slate-500 cursor-not-allowed select-none opacity-60"
-                        style="background: rgba(255,255,255,0.02); border-color: var(--color-border-subtle);"
-                        title="Project creation will be enabled in Phase 3"
+                    {{-- Active Action: Add New Project --}}
+                    <a
+                        href="{{ route('admin.projects.create') }}"
+                        class="w-full flex items-center justify-between p-3 rounded-2xl border text-xs font-semibold text-white transition-all duration-200 group hover:bg-white/[0.04]"
+                        style="background: rgba(255,255,255,0.02); border-color: var(--color-border-default);"
                     >
                         <div class="flex items-center gap-3">
-                            <div class="w-8 h-8 rounded-xl flex items-center justify-center bg-white/5 text-slate-500">
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                            <div class="w-8 h-8 rounded-xl flex items-center justify-center bg-blue-500/15 text-blue-400">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
                                 </svg>
                             </div>
                             <span>Add New Project</span>
                         </div>
-                        <span class="text-[10px] px-2 py-0.5 rounded font-mono border border-white/5 bg-white/5 text-slate-400">
-                            Phase 3
+                        <span class="text-blue-400 group-hover:translate-x-0.5 transition-transform font-mono text-[11px]">
+                            Create →
                         </span>
-                    </div>
+                    </a>
+
+                    {{-- Active Action: Add New Certificate --}}
+                    <a
+                        href="{{ route('admin.certificates.create') }}"
+                        class="w-full flex items-center justify-between p-3 rounded-2xl border text-xs font-semibold text-white transition-all duration-200 group hover:bg-white/[0.04]"
+                        style="background: rgba(255,255,255,0.02); border-color: var(--color-border-default);"
+                    >
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-xl flex items-center justify-center bg-amber-500/15 text-amber-400">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                                </svg>
+                            </div>
+                            <span>Add Certificate</span>
+                        </div>
+                        <span class="text-amber-400 group-hover:translate-x-0.5 transition-transform font-mono text-[11px]">
+                            Upload →
+                        </span>
+                    </a>
+
+                    {{-- Active Action: Messages Inbox --}}
+                    <a
+                        href="{{ route('admin.messages.index') }}"
+                        class="w-full flex items-center justify-between p-3 rounded-2xl border text-xs font-semibold text-white transition-all duration-200 group hover:bg-white/[0.04]"
+                        style="background: rgba(255,255,255,0.02); border-color: var(--color-border-default);"
+                    >
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-xl flex items-center justify-center bg-emerald-500/15 text-emerald-400">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75"/>
+                                </svg>
+                            </div>
+                            <span>Messages Inbox</span>
+                        </div>
+                        <span class="text-emerald-400 font-mono text-[11px]">
+                            {{ ($unreadMessagesCount ?? 0) > 0 ? $unreadMessagesCount . ' unread' : 'Open →' }}
+                        </span>
+                    </a>
 
                     {{-- Disabled Action: Add Skill (Phase 3) --}}
                     <div

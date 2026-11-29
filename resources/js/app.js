@@ -271,14 +271,38 @@ const initProjectModal = () => {
 };
 
 // ============================================================
-// CONTACT FORM — Frontend-only handling with honest feedback
+// CONTACT FORM — Real backend submission via Fetch API
 // ============================================================
 const initContactForm = () => {
     const form = document.getElementById('contact-form');
     const notice = document.getElementById('contact-form-notice');
+    const submitBtn = document.getElementById('contact-submit-btn');
     if (!form || !notice) { return; }
 
-    form.addEventListener('submit', (e) => {
+    const escapeHtml = (value) => String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+    const renderNotice = (type, title, bodyHtml) => {
+        const isError = type === 'error';
+        notice.className = 'mt-4 p-4 rounded-xl border text-xs block transition-all duration-300';
+        notice.style.background = isError ? 'rgba(239,68,68,0.08)' : 'rgba(16,185,129,0.1)';
+        notice.style.borderColor = isError ? 'rgba(239,68,68,0.3)' : 'rgba(16,185,129,0.3)';
+        notice.style.color = isError ? '#FCA5A5' : '#6EE7B7';
+
+        notice.innerHTML = `
+            <div class="space-y-1">
+                <span class="font-semibold text-white block">${escapeHtml(title)}</span>
+                <div class="leading-relaxed">${bodyHtml}</div>
+            </div>
+        `;
+        notice.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+
+    form.addEventListener('submit', async (e) => {
         e.preventDefault();
 
         if (!form.checkValidity()) {
@@ -286,29 +310,51 @@ const initContactForm = () => {
             return;
         }
 
-        const nameInput = document.getElementById('contact-name');
-        const name = nameInput?.value?.trim() || 'there';
+        const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span>Sending...</span>';
+        }
 
-        notice.className = 'mt-4 p-4 rounded-xl border text-xs block transition-all duration-300';
-        notice.style.background = 'rgba(37,99,235,0.08)';
-        notice.style.borderColor = 'rgba(37,99,235,0.25)';
-        notice.style.color = 'var(--color-text-secondary)';
+        try {
+            const formData = new FormData(form);
+            const csrfToken = form.querySelector('input[name="_token"]')?.value || '';
 
-        notice.innerHTML = `
-            <div class="flex items-start gap-3">
-                <svg class="w-5 h-5 text-blue-400 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"/>
-                </svg>
-                <div class="space-y-1">
-                    <span class="font-semibold text-white block">Notice: Frontend Preview Only</span>
-                    <p class="leading-relaxed">
-                        Hello <strong>${name}</strong>, thank you for checking out my portfolio! Form backend processing is planned for Phase 2. To reach me immediately, please connect via <a href="https://linkedin.com/in/maha-divta-sembiring/" target="_blank" rel="noopener noreferrer" class="text-blue-400 underline font-medium">LinkedIn</a> or send an email to <a href="mailto:contact@mahadivta.dev" class="text-blue-400 underline font-medium">contact@mahadivta.dev</a>.
-                    </p>
-                </div>
-            </div>
-        `;
+            const response = await fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                },
+                body: formData,
+            });
 
-        notice.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            const payload = await response.json().catch(() => ({}));
+
+            if (response.ok) {
+                renderNotice(
+                    'success',
+                    'Message Sent Successfully',
+                    `<p>${escapeHtml(payload.message || 'Thank you! Your message has been saved.')}</p>`
+                );
+                form.reset();
+            } else if (response.status === 422 && payload.errors) {
+                const errorList = Object.values(payload.errors)
+                    .flat()
+                    .map((msg) => `<li>${escapeHtml(msg)}</li>`)
+                    .join('');
+                renderNotice('error', 'Please check your input', `<ul class="list-disc list-inside space-y-0.5">${errorList}</ul>`);
+            } else {
+                renderNotice('error', 'Unable to Send Message', `<p>${escapeHtml(payload.message || 'Please try again in a moment.')}</p>`);
+            }
+        } catch {
+            renderNotice('error', 'Network Error', '<p>Could not connect to the server. Please try again.</p>');
+        } finally {
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalBtnHtml;
+            }
+        }
     });
 };
 

@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Certificate;
+use App\Models\ContactMessage;
+use App\Models\Project;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
@@ -14,12 +17,16 @@ class AdminDashboardController extends Controller
      */
     public function index(): View
     {
+        $hasProjects = Schema::hasTable('projects');
+        $hasCertificates = Schema::hasTable('certificates');
+        $hasContactMessages = Schema::hasTable('contact_messages');
+
         // Query actual statistics dynamically without fabricating data
         $stats = [
             'projects' => [
                 'title' => 'Total Projects',
-                'count' => Schema::hasTable('projects') ? DB::table('projects')->count() : null,
-                'status' => Schema::hasTable('projects') ? 'Active Database' : 'Pending Migration (Phase 3)',
+                'count' => $hasProjects ? DB::table('projects')->count() : null,
+                'status' => $hasProjects ? 'Active Database' : 'Pending Migration (Phase 3)',
                 'icon' => 'folder',
                 'accent' => 'blue',
             ],
@@ -39,17 +46,17 @@ class AdminDashboardController extends Controller
             ],
             'certificates' => [
                 'title' => 'Total Certificates',
-                'count' => Schema::hasTable('certificates') ? DB::table('certificates')->count() : null,
-                'status' => Schema::hasTable('certificates') ? 'Active Database' : 'Pending Migration (Phase 3)',
+                'count' => $hasCertificates ? DB::table('certificates')->count() : null,
+                'status' => $hasCertificates ? 'Active Database' : 'Pending Migration (Phase 3)',
                 'icon' => 'award',
                 'accent' => 'amber',
             ],
             'messages' => [
                 'title' => 'Total Messages',
-                'count' => Schema::hasTable('contact_messages')
+                'count' => $hasContactMessages
                     ? DB::table('contact_messages')->count()
                     : (Schema::hasTable('messages') ? DB::table('messages')->count() : null),
-                'status' => (Schema::hasTable('contact_messages') || Schema::hasTable('messages'))
+                'status' => ($hasContactMessages || Schema::hasTable('messages'))
                     ? 'Active Database'
                     : 'Pending Migration (Phase 3)',
                 'icon' => 'mail',
@@ -57,9 +64,55 @@ class AdminDashboardController extends Controller
             ],
         ];
 
-        // Recent activities prepared with clean empty state until CRUD phase
-        $recentActivities = [];
+        $activities = collect();
 
-        return view('admin.dashboard.index', compact('stats', 'recentActivities'));
+        if ($hasProjects) {
+            foreach (Project::latest('updated_at')->take(4)->get() as $project) {
+                $activities->push([
+                    'type' => 'Project',
+                    'title' => $project->title,
+                    'subtitle' => ucfirst($project->status).' · '.$project->category,
+                    'timestamp' => $project->updated_at,
+                    'url' => route('admin.projects.edit', $project),
+                    'accent' => 'blue',
+                ]);
+            }
+        }
+
+        if ($hasCertificates) {
+            foreach (Certificate::latest('updated_at')->take(4)->get() as $cert) {
+                $activities->push([
+                    'type' => 'Certificate',
+                    'title' => $cert->title,
+                    'subtitle' => ucfirst($cert->status).' · '.$cert->issuer,
+                    'timestamp' => $cert->updated_at,
+                    'url' => route('admin.certificates.edit', $cert),
+                    'accent' => 'amber',
+                ]);
+            }
+        }
+
+        if ($hasContactMessages) {
+            foreach (ContactMessage::latest('created_at')->take(4)->get() as $msg) {
+                $activities->push([
+                    'type' => 'Message',
+                    'title' => $msg->subject,
+                    'subtitle' => ($msg->is_read ? 'Read' : 'Unread').' · From '.$msg->name,
+                    'timestamp' => $msg->created_at,
+                    'url' => route('admin.messages.show', $msg),
+                    'accent' => 'emerald',
+                ]);
+            }
+        }
+
+        $recentActivities = $activities
+            ->sortByDesc('timestamp')
+            ->take(6)
+            ->values()
+            ->all();
+
+        $unreadMessagesCount = $hasContactMessages ? ContactMessage::unread()->count() : 0;
+
+        return view('admin.dashboard.index', compact('stats', 'recentActivities', 'unreadMessagesCount'));
     }
 }

@@ -5,6 +5,8 @@
     - Clean mockups, tech badges, contribution highlights, and detail modal
 --}}
 
+@props(['projects' => collect()])
+
 <section
     id="projects"
     class="relative py-16 lg:py-24 overflow-hidden"
@@ -27,8 +29,143 @@
             subtitle="A selection of projects that demonstrate my experience in building web and mobile applications."
         />
 
-        {{-- Projects Grid: 1-col mobile, 2-col tablet, 3-col desktop --}}
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 mt-12 lg:mt-16 items-stretch">
+        @if($projects->isNotEmpty())
+            {{-- Dynamic Projects Grid from Database --}}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 mt-12 lg:mt-16 items-stretch">
+                @foreach($projects as $project)
+                    <article
+                        class="reveal rounded-2xl border p-5 sm:p-6 card-hover flex flex-col h-full relative group"
+                        style="background: var(--color-bg-surface); border-color: var(--color-border-default);"
+                    >
+                        {{-- Preview Thumbnail or Visual Fallback --}}
+                        <a href="{{ route('projects.show', $project) }}"
+                            class="relative w-full aspect-[16/10] rounded-xl overflow-hidden mb-5 border flex items-center justify-center select-none"
+                            style="background: linear-gradient(145deg, #0a1124 0%, #111a36 100%); border-color: var(--color-border-subtle);">
+                            @if($project->thumbnail_url)
+                                <img
+                                    src="{{ $project->thumbnail_url }}"
+                                    alt="{{ $project->title }}"
+                                    class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                    loading="lazy"
+                                >
+                            @else
+                                <div class="w-full h-full flex flex-col items-center justify-center p-4 text-center transition-transform duration-500 group-hover:scale-105">
+                                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center border mb-2.5"
+                                        style="background: rgba(37,99,235,0.12); border-color: rgba(37,99,235,0.3);">
+                                        <svg class="w-6 h-6 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5"/>
+                                        </svg>
+                                    </div>
+                                    <span class="text-xs font-semibold text-white line-clamp-1 px-2">{{ $project->title }}</span>
+                                    <span class="text-[10px] font-mono text-slate-400 mt-0.5">{{ $project->category }}</span>
+                                </div>
+                            @endif
+
+                            @if($project->featured)
+                                <div class="absolute top-2.5 right-2.5">
+                                    <span class="badge badge-purple text-[10px]">Featured</span>
+                                </div>
+                            @endif
+                        </a>
+
+                        {{-- Category Badge --}}
+                        <div class="mb-2 flex items-center justify-between gap-2">
+                            <span class="badge badge-blue">{{ $project->category }}</span>
+                            @if($project->project_date)
+                                <span class="text-[11px] font-mono" style="color: var(--color-text-muted);">{{ $project->project_date }}</span>
+                            @endif
+                        </div>
+
+                        {{-- Title --}}
+                        <h3 class="text-lg sm:text-xl font-bold tracking-tight mb-2 group-hover:text-blue-400 transition-colors"
+                            style="color: var(--color-text-primary);">
+                            <a href="{{ route('projects.show', $project) }}" class="no-underline text-inherit">
+                                {{ $project->title }}
+                            </a>
+                        </h3>
+
+                        {{-- Short Description --}}
+                        @if($project->short_description)
+                            <p class="text-sm leading-relaxed mb-4 flex-grow" style="color: var(--color-text-secondary);">
+                                {{ $project->short_description }}
+                            </p>
+                        @endif
+
+                        {{-- Role Box --}}
+                        @if($project->role)
+                            <div class="mb-4 p-3 rounded-lg border text-xs" style="background: rgba(255,255,255,0.03); border-color: var(--color-border-subtle);">
+                                <span class="font-semibold block mb-1" style="color: var(--color-text-primary);">My Role:</span>
+                                <span style="color: var(--color-text-secondary);">{{ $project->role }}</span>
+                            </div>
+                        @endif
+
+                        {{-- Technology Tags --}}
+                        @if(!empty($project->technologies))
+                            <div class="flex flex-wrap gap-1.5 mb-5">
+                                @foreach(array_slice($project->technologies, 0, 5) as $tech)
+                                    <span class="badge badge-neutral text-xs">{{ $tech }}</span>
+                                @endforeach
+                            </div>
+                        @endif
+
+                        {{-- Card Actions --}}
+                        <div class="flex items-center gap-2.5 pt-3 border-t mt-auto" style="border-color: var(--color-border-subtle);">
+                            <a
+                                href="{{ route('projects.show', $project) }}"
+                                class="btn btn-primary text-xs py-2 px-3.5 flex-1 inline-flex items-center justify-center gap-1.5"
+                            >
+                                <span>View Details</span>
+                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
+                                </svg>
+                            </a>
+
+                            @if($project->demo_url)
+                                <a
+                                    href="{{ $project->demo_url }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="btn btn-outline text-xs py-2 px-3 inline-flex items-center justify-center gap-1"
+                                    title="Visit Live Demo"
+                                >
+                                    <span>Live</span>
+                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                                    </svg>
+                                </a>
+                            @elseif($project->github_url)
+                                <a
+                                    href="{{ $project->github_url }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="btn btn-outline text-xs py-2 px-3 inline-flex items-center justify-center gap-1"
+                                    title="View Repository"
+                                >
+                                    <span>Code</span>
+                                </a>
+                            @endif
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+
+            {{-- View All Projects Link --}}
+            <div class="mt-10 flex flex-wrap items-center justify-center gap-4">
+                <a href="{{ route('projects.index') }}"
+                    class="btn btn-outline text-sm px-6 py-2.5 inline-flex items-center gap-2">
+                    <span>Explore All Projects</span>
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
+                    </svg>
+                </a>
+                <a href="{{ route('certificates.index') }}"
+                    class="btn btn-outline text-sm px-6 py-2.5 inline-flex items-center gap-2">
+                    <span>View Certificates</span>
+                </a>
+            </div>
+        @else
+            {{-- Fallback Static Showcase when DB table is empty/unmigrated --}}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 mt-12 lg:mt-16 items-stretch">
 
             {{-- ══════════════════════════════════════════════
                  PROJECT 1: CattleAI — Cattle Disease Detection
@@ -401,6 +538,7 @@
             </div>
 
         </div>
+        @endif
     </div>
 
     {{-- ══════════════════════════════════════════════

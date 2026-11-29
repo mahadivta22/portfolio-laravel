@@ -160,28 +160,38 @@
                             Send a Message
                         </h3>
                         <p class="text-xs sm:text-sm" style="color: var(--color-text-muted);">
-                            Fill out the form below or connect via direct channels on the left.
+                            Fill out the form below to send a direct inquiry, or connect via the channels on the left.
                         </p>
                     </div>
 
-                    {{-- Frontend Demo Mode Notice Banner --}}
-                    <div
-                        class="mb-6 p-4 rounded-xl border text-xs flex items-start gap-3"
-                        style="background: rgba(37,99,235,0.06); border-color: rgba(37,99,235,0.2);"
-                    >
-                        <svg class="w-5 h-5 text-blue-400 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"/>
-                        </svg>
-                        <div class="space-y-1">
-                            <span class="font-semibold text-white block">Frontend Demo Mode (Phase 1)</span>
-                            <p class="leading-relaxed" style="color: var(--color-text-secondary);">
-                                Mail server and database persistence are scheduled for Phase 2 backend integration. This form serves as an interactive UI presentation.
-                            </p>
+                    {{-- Server Flash Success Notice --}}
+                    @if(session('contact_success'))
+                        <div class="mb-6 p-4 rounded-xl border text-xs flex items-start gap-3"
+                            style="background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.3); color: #34D399;">
+                            <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span>{{ session('contact_success') }}</span>
                         </div>
-                    </div>
+                    @endif
+
+                    {{-- Server Validation Errors --}}
+                    @if($errors->hasAny(['name', 'email', 'subject', 'message']))
+                        <div class="mb-6 p-4 rounded-xl border text-xs"
+                            style="background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.3); color: #F87171;">
+                            <ul class="list-disc list-inside space-y-1">
+                                @foreach(['name', 'email', 'subject', 'message'] as $field)
+                                    @error($field)
+                                        <li>{{ $message }}</li>
+                                    @enderror
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
 
                     {{-- Contact Form --}}
-                    <form id="contact-form" class="space-y-4" novalidate>
+                    <form id="contact-form" method="POST" action="{{ route('contact.store') }}" class="space-y-4">
+                        @csrf
                         {{-- Row: Name & Email --}}
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
@@ -192,6 +202,7 @@
                                     type="text"
                                     id="contact-name"
                                     name="name"
+                                    value="{{ old('name') }}"
                                     required
                                     placeholder="e.g. John Doe"
                                     class="w-full px-4 py-2.5 rounded-xl border text-sm transition-all duration-200 outline-none focus:ring-1 focus:ring-blue-500/50"
@@ -207,6 +218,7 @@
                                     type="email"
                                     id="contact-email"
                                     name="email"
+                                    value="{{ old('email') }}"
                                     required
                                     placeholder="e.g. john@example.com"
                                     class="w-full px-4 py-2.5 rounded-xl border text-sm transition-all duration-200 outline-none focus:ring-1 focus:ring-blue-500/50"
@@ -224,6 +236,7 @@
                                 type="text"
                                 id="contact-subject"
                                 name="subject"
+                                value="{{ old('subject') }}"
                                 required
                                 placeholder="e.g. Project Inquiry / Collaboration Opportunity"
                                 class="w-full px-4 py-2.5 rounded-xl border text-sm transition-all duration-200 outline-none focus:ring-1 focus:ring-blue-500/50"
@@ -244,7 +257,7 @@
                                 placeholder="Hello Maha, I would like to discuss..."
                                 class="w-full px-4 py-2.5 rounded-xl border text-sm transition-all duration-200 outline-none focus:ring-1 focus:ring-blue-500/50 resize-y"
                                 style="background: var(--color-bg-elevated); border-color: var(--color-border-default); color: var(--color-text-primary);"
-                            ></textarea>
+                            >{{ old('message') }}</textarea>
                         </div>
 
                         {{-- Submit Button --}}
