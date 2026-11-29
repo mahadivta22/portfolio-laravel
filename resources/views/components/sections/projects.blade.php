@@ -39,7 +39,7 @@
                     >
                         {{-- Preview Thumbnail or Visual Fallback --}}
                         <a href="{{ route('projects.show', $project) }}"
-                            class="relative w-full aspect-[16/10] rounded-xl overflow-hidden mb-5 border flex items-center justify-center select-none"
+                            class="relative w-full aspect-[16/10] shrink-0 rounded-xl overflow-hidden mb-5 border flex items-center justify-center select-none"
                             style="background: linear-gradient(145deg, #0a1124 0%, #111a36 100%); border-color: var(--color-border-subtle);">
                             @if($project->thumbnail_url)
                                 <img
@@ -57,7 +57,7 @@
                                         </svg>
                                     </div>
                                     <span class="text-xs font-semibold text-white line-clamp-1 px-2">{{ $project->title }}</span>
-                                    <span class="text-[10px] font-mono text-slate-400 mt-0.5">{{ $project->category }}</span>
+                                    <span class="text-[10px] font-mono text-slate-400 mt-0.5 line-clamp-1 px-2">{{ $project->category }}</span>
                                 </div>
                             @endif
 
@@ -68,80 +68,84 @@
                             @endif
                         </a>
 
-                        {{-- Category Badge --}}
-                        <div class="mb-2 flex items-center justify-between gap-2">
-                            <span class="badge badge-blue">{{ $project->category }}</span>
-                            @if($project->project_date)
-                                <span class="text-[11px] font-mono" style="color: var(--color-text-muted);">{{ $project->project_date }}</span>
-                            @endif
+                        {{-- Category & Date Row (Uniform Height) --}}
+                        <div class="min-h-[1.75rem] mb-2.5 flex items-center justify-between gap-2">
+                            <span class="badge badge-blue truncate max-w-[75%]" title="{{ $project->category }}">{{ $project->category }}</span>
+                            <span class="text-[11px] font-mono shrink-0" style="color: var(--color-text-muted);">
+                                {{ $project->project_date ?: '—' }}
+                            </span>
                         </div>
 
-                        {{-- Title --}}
-                        <h3 class="text-lg sm:text-xl font-bold tracking-tight mb-2 group-hover:text-blue-400 transition-colors"
+                        {{-- Title (Uniform 2-Line Area) --}}
+                        <h3 class="text-lg sm:text-xl font-bold leading-snug tracking-tight mb-2 min-h-[3.25rem] sm:min-h-[3.5rem] line-clamp-2 group-hover:text-blue-400 transition-colors"
                             style="color: var(--color-text-primary);">
                             <a href="{{ route('projects.show', $project) }}" class="no-underline text-inherit">
                                 {{ $project->title }}
                             </a>
                         </h3>
 
-                        {{-- Short Description --}}
-                        @if($project->short_description)
-                            <p class="text-sm leading-relaxed mb-4 flex-grow" style="color: var(--color-text-secondary);">
-                                {{ $project->short_description }}
-                            </p>
-                        @endif
+                        {{-- Description (Max 4 Lines, Uniform Area) --}}
+                        <p class="text-sm leading-relaxed mb-4 min-h-[5.5rem] line-clamp-4" style="color: var(--color-text-secondary);">
+                            {{ $project->short_description ?: \Illuminate\Support\Str::limit(strip_tags((string) $project->description), 220) }}
+                        </p>
 
-                        {{-- Role Box --}}
-                        @if($project->role)
-                            <div class="mb-4 p-3 rounded-lg border text-xs" style="background: rgba(255,255,255,0.03); border-color: var(--color-border-subtle);">
-                                <span class="font-semibold block mb-1" style="color: var(--color-text-primary);">My Role:</span>
-                                <span style="color: var(--color-text-secondary);">{{ $project->role }}</span>
-                            </div>
-                        @endif
+                        {{-- My Role Area (Uniform Minimum Height) --}}
+                        <div class="mb-4 p-3 rounded-lg border text-xs min-h-[4.75rem] flex flex-col justify-center"
+                            style="background: rgba(255,255,255,0.03); border-color: var(--color-border-subtle);">
+                            <span class="font-semibold block mb-1" style="color: var(--color-text-primary);">My Role:</span>
+                            <span class="line-clamp-2 leading-relaxed" style="color: var(--color-text-secondary);">
+                                {{ $project->role ?: 'Full-Stack Development & Implementation' }}
+                            </span>
+                        </div>
 
-                        {{-- Technology Tags --}}
-                        @if(!empty($project->technologies))
-                            <div class="flex flex-wrap gap-1.5 mb-5">
-                                @foreach(array_slice($project->technologies, 0, 5) as $tech)
-                                    <span class="badge badge-neutral text-xs">{{ $tech }}</span>
-                                @endforeach
-                            </div>
-                        @endif
+                        {{-- Technology Badges (Consistent Spacing & Area) --}}
+                        <div class="flex flex-wrap items-start content-start gap-1.5 mb-5 min-h-[3.75rem]">
+                            @foreach(array_slice($project->technologies ?? [], 0, 5) as $tech)
+                                <span class="badge badge-neutral text-xs">{{ $tech }}</span>
+                            @endforeach
+                        </div>
 
-                        {{-- Card Actions --}}
-                        <div class="flex items-center gap-2.5 pt-3 border-t mt-auto" style="border-color: var(--color-border-subtle);">
+                        {{-- Card Actions (Aligned at Bottom) --}}
+                        <div class="flex items-center gap-2 pt-3.5 border-t mt-auto" style="border-color: var(--color-border-subtle);">
                             <a
                                 href="{{ route('projects.show', $project) }}"
-                                class="btn btn-primary text-xs py-2 px-3.5 flex-1 inline-flex items-center justify-center gap-1.5"
+                                class="btn btn-primary text-xs py-2 px-3 flex-1 min-w-0 inline-flex items-center justify-center gap-1.5"
                             >
                                 <span>View Details</span>
-                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
                                 </svg>
                             </a>
+
+                            @if($project->github_url)
+                                <a
+                                    href="{{ $project->github_url }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="btn btn-outline text-xs py-2 px-2.5 inline-flex items-center justify-center gap-1 shrink-0"
+                                    title="View Repository on GitHub"
+                                    aria-label="{{ $project->title }} repository on GitHub"
+                                >
+                                    <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                                    </svg>
+                                    <span>GitHub</span>
+                                </a>
+                            @endif
 
                             @if($project->demo_url)
                                 <a
                                     href="{{ $project->demo_url }}"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    class="btn btn-outline text-xs py-2 px-3 inline-flex items-center justify-center gap-1"
+                                    class="btn btn-outline text-xs py-2 px-2.5 inline-flex items-center justify-center gap-1 shrink-0"
                                     title="Visit Live Demo"
+                                    aria-label="{{ $project->title }} live demo"
                                 >
                                     <span>Live</span>
-                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
                                     </svg>
-                                </a>
-                            @elseif($project->github_url)
-                                <a
-                                    href="{{ $project->github_url }}"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    class="btn btn-outline text-xs py-2 px-3 inline-flex items-center justify-center gap-1"
-                                    title="View Repository"
-                                >
-                                    <span>Code</span>
                                 </a>
                             @endif
                         </div>
@@ -239,39 +243,40 @@
                     </div>
                 </div>
 
-                {{-- Category Badge --}}
-                <div class="mb-2">
-                    <span class="badge badge-purple">Mobile Application / Machine Learning</span>
+                {{-- Category & Date Row --}}
+                <div class="min-h-[1.75rem] mb-2.5 flex items-center justify-between gap-2">
+                    <span class="badge badge-purple truncate max-w-[75%]">Mobile Application / Machine Learning</span>
+                    <span class="text-[11px] font-mono shrink-0" style="color: var(--color-text-muted);">2024</span>
                 </div>
 
                 {{-- Title --}}
                 <h3
-                    class="text-lg sm:text-xl font-bold tracking-tight mb-2 group-hover:text-blue-400 transition-colors"
+                    class="text-lg sm:text-xl font-bold leading-snug tracking-tight mb-2 min-h-[3.25rem] sm:min-h-[3.5rem] line-clamp-2 group-hover:text-blue-400 transition-colors"
                     style="color: var(--color-text-primary);"
                 >
                     CattleAI — Cattle Disease Detection
                 </h3>
 
                 {{-- Description --}}
-                <p class="text-sm leading-relaxed mb-4 flex-grow" style="color: var(--color-text-secondary);">
+                <p class="text-sm leading-relaxed mb-4 min-h-[5.5rem] line-clamp-4" style="color: var(--color-text-secondary);">
                     An Android application designed to help farmers identify cattle diseases through image-based detection and classification.
                 </p>
 
                 {{-- Contribution Highlight --}}
-                <div class="mb-4 p-3 rounded-lg border text-xs" style="background: rgba(37,99,235,0.06); border-color: rgba(37,99,235,0.18);">
+                <div class="mb-4 p-3 rounded-lg border text-xs min-h-[4.75rem] flex flex-col justify-center" style="background: rgba(37,99,235,0.06); border-color: rgba(37,99,235,0.18);">
                     <span class="font-semibold block mb-1" style="color: var(--color-accent-blue-light);">My Contribution:</span>
-                    <span style="color: var(--color-text-secondary);">Mobile application development and machine learning model integration.</span>
+                    <span class="line-clamp-2 leading-relaxed" style="color: var(--color-text-secondary);">Mobile application development and machine learning model integration.</span>
                 </div>
 
                 {{-- Technologies --}}
-                <div class="flex flex-wrap gap-1.5 mb-5">
+                <div class="flex flex-wrap items-start content-start gap-1.5 mb-5 min-h-[3.75rem]">
                     @foreach(['Flutter', 'Dart', 'YOLOv8', 'MobileNetV2', 'TensorFlow Lite', 'Firebase'] as $tech)
                         <span class="badge badge-neutral text-xs">{{ $tech }}</span>
                     @endforeach
                 </div>
 
                 {{-- Card Actions --}}
-                <div class="flex items-center gap-2.5 pt-3 border-t mt-auto" style="border-color: var(--color-border-subtle);">
+                <div class="flex items-center gap-2.5 pt-3.5 border-t mt-auto" style="border-color: var(--color-border-subtle);">
                     <button
                         type="button"
                         data-project-modal="cattleai"
@@ -373,39 +378,40 @@
                     </div>
                 </div>
 
-                {{-- Category Badge --}}
-                <div class="mb-2">
-                    <span class="badge badge-blue">Web Development / E-Commerce</span>
+                {{-- Category & Date Row --}}
+                <div class="min-h-[1.75rem] mb-2.5 flex items-center justify-between gap-2">
+                    <span class="badge badge-blue truncate max-w-[75%]">Web Development / E-Commerce</span>
+                    <span class="text-[11px] font-mono shrink-0" style="color: var(--color-text-muted);">2024</span>
                 </div>
 
                 {{-- Title --}}
                 <h3
-                    class="text-lg sm:text-xl font-bold tracking-tight mb-2 group-hover:text-blue-400 transition-colors"
+                    class="text-lg sm:text-xl font-bold leading-snug tracking-tight mb-2 min-h-[3.25rem] sm:min-h-[3.5rem] line-clamp-2 group-hover:text-blue-400 transition-colors"
                     style="color: var(--color-text-primary);"
                 >
                     Senaraya — Guitar Store Website
                 </h3>
 
                 {{-- Description --}}
-                <p class="text-sm leading-relaxed mb-4 flex-grow" style="color: var(--color-text-secondary);">
+                <p class="text-sm leading-relaxed mb-4 min-h-[5.5rem] line-clamp-4" style="color: var(--color-text-secondary);">
                     A Laravel-based guitar store website designed to provide users with a convenient online shopping experience.
                 </p>
 
                 {{-- Contribution Highlight --}}
-                <div class="mb-4 p-3 rounded-lg border text-xs" style="background: rgba(139,92,246,0.06); border-color: rgba(139,92,246,0.18);">
+                <div class="mb-4 p-3 rounded-lg border text-xs min-h-[4.75rem] flex flex-col justify-center" style="background: rgba(139,92,246,0.06); border-color: rgba(139,92,246,0.18);">
                     <span class="font-semibold block mb-1" style="color: var(--color-accent-purple-light);">My Contribution:</span>
-                    <span style="color: var(--color-text-secondary);">Web development, interface implementation, and payment gateway integration.</span>
+                    <span class="line-clamp-2 leading-relaxed" style="color: var(--color-text-secondary);">Web development, interface implementation, and payment gateway integration.</span>
                 </div>
 
                 {{-- Technologies --}}
-                <div class="flex flex-wrap gap-1.5 mb-5">
+                <div class="flex flex-wrap items-start content-start gap-1.5 mb-5 min-h-[3.75rem]">
                     @foreach(['Laravel', 'PHP', 'MySQL', 'JavaScript', 'HTML', 'CSS', 'Midtrans'] as $tech)
                         <span class="badge badge-neutral text-xs">{{ $tech }}</span>
                     @endforeach
                 </div>
 
                 {{-- Card Actions --}}
-                <div class="flex items-center gap-2.5 pt-3 border-t mt-auto" style="border-color: var(--color-border-subtle);">
+                <div class="flex items-center gap-2.5 pt-3.5 border-t mt-auto" style="border-color: var(--color-border-subtle);">
                     <a
                         href="https://mahadivta.my.id"
                         target="_blank"
@@ -486,39 +492,40 @@
                     </div>
                 </div>
 
-                {{-- Category Badge --}}
-                <div class="mb-2">
-                    <span class="badge badge-neutral">Academic & Personal Projects</span>
+                {{-- Category & Date Row --}}
+                <div class="min-h-[1.75rem] mb-2.5 flex items-center justify-between gap-2">
+                    <span class="badge badge-neutral truncate max-w-[75%]">Academic &amp; Personal Projects</span>
+                    <span class="text-[11px] font-mono shrink-0" style="color: var(--color-text-muted);">Ongoing</span>
                 </div>
 
                 {{-- Title --}}
                 <h3
-                    class="text-lg sm:text-xl font-bold tracking-tight mb-2 group-hover:text-blue-400 transition-colors"
+                    class="text-lg sm:text-xl font-bold leading-snug tracking-tight mb-2 min-h-[3.25rem] sm:min-h-[3.5rem] line-clamp-2 group-hover:text-blue-400 transition-colors"
                     style="color: var(--color-text-primary);"
                 >
                     More Projects Coming Soon
                 </h3>
 
                 {{-- Description --}}
-                <p class="text-sm leading-relaxed mb-4 flex-grow" style="color: var(--color-text-secondary);">
+                <p class="text-sm leading-relaxed mb-4 min-h-[5.5rem] line-clamp-4" style="color: var(--color-text-secondary);">
                     Currently developing and exploring new web and mobile applications focusing on clean frontend architectures, modern UI components, and practical digital solutions.
                 </p>
 
                 {{-- Focus Area Box --}}
-                <div class="mb-4 p-3 rounded-lg border text-xs" style="background: rgba(255,255,255,0.03); border-color: var(--color-border-subtle);">
+                <div class="mb-4 p-3 rounded-lg border text-xs min-h-[4.75rem] flex flex-col justify-center" style="background: rgba(255,255,255,0.03); border-color: var(--color-border-subtle);">
                     <span class="font-semibold block mb-1" style="color: var(--color-text-primary);">Focus Area:</span>
-                    <span style="color: var(--color-text-secondary);">Modern web architectures, responsive front-end design, and API integrations.</span>
+                    <span class="line-clamp-2 leading-relaxed" style="color: var(--color-text-secondary);">Modern web architectures, responsive front-end design, and API integrations.</span>
                 </div>
 
                 {{-- Technology Tags --}}
-                <div class="flex flex-wrap gap-1.5 mb-5">
+                <div class="flex flex-wrap items-start content-start gap-1.5 mb-5 min-h-[3.75rem]">
                     @foreach(['Full-Stack', 'Front-End', 'API Integration', 'Modern UI'] as $tag)
                         <span class="badge badge-neutral text-xs">{{ $tag }}</span>
                     @endforeach
                 </div>
 
                 {{-- Card Actions --}}
-                <div class="flex items-center gap-2.5 pt-3 border-t mt-auto" style="border-color: var(--color-border-subtle);">
+                <div class="flex items-center gap-2.5 pt-3.5 border-t mt-auto" style="border-color: var(--color-border-subtle);">
                     <a
                         href="https://github.com/mahadivta"
                         target="_blank"
