@@ -29,6 +29,21 @@
             'enabled' => true,
         ],
         [
+            'title' => 'Certificates',
+            'route' => 'admin.certificates.index',
+            'icon' => 'M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.504-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.004 0V5.25a2.25 2.25 0 00-2.25-2.25h-1.5a2.25 2.25 0 00-2.25 2.25v9',
+            'active' => str_starts_with($currentRoute ?? '', 'admin.certificates'),
+            'enabled' => true,
+        ],
+        [
+            'title' => 'Messages',
+            'route' => 'admin.messages.index',
+            'icon' => 'M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75',
+            'active' => str_starts_with($currentRoute ?? '', 'admin.messages'),
+            'enabled' => true,
+            'count_badge' => $unreadMessagesCount > 0 ? $unreadMessagesCount : null,
+        ],
+        [
             'title' => 'Skills',
             'route' => null,
             'icon' => 'M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5',
@@ -51,21 +66,6 @@
             'active' => false,
             'enabled' => false,
             'badge' => 'Phase 3',
-        ],
-        [
-            'title' => 'Certificates',
-            'route' => 'admin.certificates.index',
-            'icon' => 'M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.504-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.004 0V5.25a2.25 2.25 0 00-2.25-2.25h-1.5a2.25 2.25 0 00-2.25 2.25v9',
-            'active' => str_starts_with($currentRoute ?? '', 'admin.certificates'),
-            'enabled' => true,
-        ],
-        [
-            'title' => 'Messages',
-            'route' => 'admin.messages.index',
-            'icon' => 'M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75',
-            'active' => str_starts_with($currentRoute ?? '', 'admin.messages'),
-            'enabled' => true,
-            'count_badge' => $unreadMessagesCount > 0 ? $unreadMessagesCount : null,
         ],
         [
             'title' => 'Settings',

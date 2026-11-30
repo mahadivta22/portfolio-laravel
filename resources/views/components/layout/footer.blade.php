@@ -36,7 +36,7 @@
                         MD
                     </span>
                     <span style="color: var(--color-text-primary);">
-                        MAHA<span style="color: var(--color-accent-blue);">.</span>DEV
+                        MAHA DIVTA SEMBIRING
                     </span>
                 </a>
 
